@@ -1,5 +1,11 @@
-# E621 hud element
+<div align="center">
+    <img src="src/main/resources/assets/e621/logo.png" alt="logo" width="200"/>
+</div>
 
+# E621 hud element with nekoslife, e926, danbooru and safebooru updated for 1.20.4
+Why did I update this?
+We all know how many people rely on this every day.
+Thanks RewardedIvan for nekoslife source
 <div align="center">
   <a href="https://discord.gg/9mrRPGKYU3"><img src="https://invidget.switchblade.xyz/9mrRPGKYU3"></a>
 </div>
@@ -10,7 +16,7 @@
 
 <hr />
 
-<a href="https://github.com/AntiCope/meteor-e621-integration/releases/tag/latest-1.18">
+<a href="https://github.com/veronoicc/meteor-e621-integration/releases/tag/latest">
     <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2Csaj7qL5xw4PUQVUL8ig8adN8wUtHIyyPNO3jHq4ZPQrInpoNfK3-5bpCc6y4Qk0tw&usqp=CAU" />
     <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhF3jjLg6ZcMHViwfPKRj_BfMFkDCP59YrcpzZBM5XbGuZ2Q7RyDJfoMoC5S_ckBRX1g&usqp=CAU" />
     <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_GlNQ2QzowFoex_SuVlqpKPyYsXwN1oldZg&usqp=CAU" />
