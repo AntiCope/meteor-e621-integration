@@ -22,7 +22,7 @@
     "github:sha": "@gh_hash@"
   },
   "depends": {
-    "java": ">=17",
+    "java": ">=25",
     "minecraft": ">=@mc_version@",
     "meteor-client": "*"
   }
