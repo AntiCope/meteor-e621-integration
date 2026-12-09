@@ -2,8 +2,6 @@ package anticope.esixtwoone;
 
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.world.TickEvent;
-import meteordevelopment.meteorclient.renderer.Renderer2D;
-import meteordevelopment.meteorclient.renderer.GL;
 import meteordevelopment.meteorclient.settings.DoubleSetting;
 import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.IntSetting;
@@ -17,15 +15,15 @@ import meteordevelopment.meteorclient.systems.hud.HudRenderer;
 import meteordevelopment.meteorclient.utils.network.Http;
 import meteordevelopment.orbit.EventHandler;
 
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 
 import anticope.esixtwoone.sources.Source;
 import anticope.esixtwoone.sources.Source.Size;
 import anticope.esixtwoone.sources.Source.SourceType;
+import com.mojang.blaze3d.platform.NativeImage;
 
-import static baritone.api.utils.Helper.mc;
+import static meteordevelopment.meteorclient.MeteorClient.mc;
 import static meteordevelopment.meteorclient.utils.Utils.WHITE;
 
 public class ImageHUD extends HudElement {
@@ -36,7 +34,7 @@ public class ImageHUD extends HudElement {
     private int ticks = 0;
     private Source source;
 
-    private static final Identifier TEXID = new Identifier("e621", "tex");
+    private static final Identifier TEXID = Identifier.fromNamespaceAndPath("e621", "tex");
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
@@ -126,10 +124,7 @@ public class ImageHUD extends HudElement {
             return;
         }
 
-        GL.bindTexture(TEXID);
-        Renderer2D.TEXTURE.begin();
-        Renderer2D.TEXTURE.texQuad(x, y, imgWidth.get(), imgHeight.get(), WHITE);
-        Renderer2D.TEXTURE.render(null);
+        renderer.texture(TEXID, x, y, imgWidth.get(), imgHeight.get(), WHITE);
     }
 
     private void updateSize() {
@@ -155,12 +150,18 @@ public class ImageHUD extends HudElement {
                 }
                 E621Hud.LOG.info(url);
                 var img = NativeImage.read(Http.get(url).sendInputStream());
-                mc.getTextureManager().registerTexture(TEXID, new NativeImageBackedTexture(img));
-                empty = false;
+
+                mc.execute(() -> {
+                    mc.getTextureManager().register(TEXID, new DynamicTexture(null, img));
+                    empty = false;
+                    locked = false;
+                });
+
+
             } catch (Exception ex) {
                 E621Hud.LOG.error("Failed to render the image.", ex);
+                locked = false;
             }
-            locked = false;
         }).start();
         updateSize();
     }
