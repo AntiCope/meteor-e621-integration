@@ -84,11 +84,11 @@ public class ImageHUD extends HudElement {
 
     private final Setting<Integer> refreshRate = sgGeneral.add(new IntSetting.Builder()
         .name("refresh-rate")
-        .description("How often to change (ticks).")
-        .defaultValue(1200)
-        .max(3000)
-        .min(20)
-        .sliderRange(20, 3000)
+        .description("How often to change (seconds).")
+        .defaultValue(60)
+        .max(3600)
+        .min(5)
+        .sliderRange(5, 600)
         .build()
     );
 
@@ -111,7 +111,7 @@ public class ImageHUD extends HudElement {
     @EventHandler
     public void onTick(TickEvent.Post event) {
         ticks ++;
-        if (ticks >= refreshRate.get()) {
+        if (ticks >= (refreshRate.get() * 20)) {
             ticks = 0;
             loadImage();
         }
@@ -148,7 +148,7 @@ public class ImageHUD extends HudElement {
                     locked = false;
                     return;
                 }
-                E621Hud.LOG.info(url);
+                E621Hud.LOG.info("Loading image " + url);
                 var img = NativeImage.read(Http.get(url).sendInputStream());
 
                 mc.execute(() -> {
