@@ -10,7 +10,7 @@ public abstract class Source {
     public enum Size {
         preview,
         sample,
-        file
+        original
     }
 
     public enum SourceType {

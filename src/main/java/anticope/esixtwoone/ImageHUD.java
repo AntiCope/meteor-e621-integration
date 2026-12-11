@@ -2,8 +2,6 @@ package anticope.esixtwoone;
 
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.world.TickEvent;
-import meteordevelopment.meteorclient.renderer.Renderer2D;
-import meteordevelopment.meteorclient.renderer.GL;
 import meteordevelopment.meteorclient.settings.DoubleSetting;
 import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.IntSetting;
@@ -17,16 +15,23 @@ import meteordevelopment.meteorclient.systems.hud.HudRenderer;
 import meteordevelopment.meteorclient.utils.network.Http;
 import meteordevelopment.orbit.EventHandler;
 
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
 
 import anticope.esixtwoone.sources.Source;
 import anticope.esixtwoone.sources.Source.Size;
 import anticope.esixtwoone.sources.Source.SourceType;
+import com.mojang.blaze3d.platform.NativeImage;
 
-import static baritone.api.utils.Helper.mc;
+import static meteordevelopment.meteorclient.MeteorClient.mc;
 import static meteordevelopment.meteorclient.utils.Utils.WHITE;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+import javax.imageio.ImageIO;
 
 public class ImageHUD extends HudElement {
     public static final HudElementInfo<ImageHUD> INFO = new HudElementInfo<>(Hud.GROUP, "e621-image", "sex", ImageHUD::create);
@@ -36,7 +41,7 @@ public class ImageHUD extends HudElement {
     private int ticks = 0;
     private Source source;
 
-    private static final Identifier TEXID = new Identifier("e621", "tex");
+    private static final Identifier TEXID = Identifier.fromNamespaceAndPath("e621", "tex");
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
@@ -86,11 +91,11 @@ public class ImageHUD extends HudElement {
 
     private final Setting<Integer> refreshRate = sgGeneral.add(new IntSetting.Builder()
         .name("refresh-rate")
-        .description("How often to change (ticks).")
-        .defaultValue(1200)
-        .max(3000)
-        .min(20)
-        .sliderRange(20, 3000)
+        .description("How often to change (seconds).")
+        .defaultValue(60)
+        .max(3600)
+        .min(5)
+        .sliderRange(5, 600)
         .build()
     );
 
@@ -113,7 +118,7 @@ public class ImageHUD extends HudElement {
     @EventHandler
     public void onTick(TickEvent.Post event) {
         ticks ++;
-        if (ticks >= refreshRate.get()) {
+        if (ticks >= (refreshRate.get() * 20)) {
             ticks = 0;
             loadImage();
         }
@@ -126,10 +131,7 @@ public class ImageHUD extends HudElement {
             return;
         }
 
-        GL.bindTexture(TEXID);
-        Renderer2D.TEXTURE.begin();
-        Renderer2D.TEXTURE.texQuad(x, y, imgWidth.get(), imgHeight.get(), WHITE);
-        Renderer2D.TEXTURE.render(null);
+        renderer.texture(TEXID, x, y, imgWidth.get(), imgHeight.get(), WHITE);
     }
 
     private void updateSize() {
@@ -153,15 +155,35 @@ public class ImageHUD extends HudElement {
                     locked = false;
                     return;
                 }
-                E621Hud.LOG.info(url);
-                var img = NativeImage.read(Http.get(url).sendInputStream());
-                mc.getTextureManager().registerTexture(TEXID, new NativeImageBackedTexture(img));
-                empty = false;
+                E621Hud.LOG.info("Loading image " + url);
+                NativeImage img = convertToNativeImage(Http.get(url).sendInputStream());
+
+                mc.execute(() -> {
+                    mc.getTextureManager().register(TEXID, new DynamicTexture(null, img));
+                    empty = false;
+                    locked = false;
+                });
+
             } catch (Exception ex) {
                 E621Hud.LOG.error("Failed to render the image.", ex);
+                locked = false;
             }
-            locked = false;
         }).start();
         updateSize();
+    }
+
+    private static NativeImage convertToNativeImage(InputStream inputStream) throws IOException {
+        // BufferedImage doesn't seem to want to resolve in vsc for some reason yet still works ¯\_(ツ)_/¯
+        var bufferedImage = ImageIO.read(inputStream);
+
+        if (bufferedImage == null) {
+            throw new IllegalArgumentException("Invalid image format");
+        }
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+        ImageIO.write(bufferedImage, "PNG", output);
+
+        return NativeImage.read(new ByteArrayInputStream(output.toByteArray()));
     }
 }
