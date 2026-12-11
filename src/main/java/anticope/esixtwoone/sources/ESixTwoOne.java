@@ -13,9 +13,9 @@ public class ESixTwoOne extends Source {
 
     @Override
     public String randomImage(String filter, Size size) {
-        // default tags to help make it work, NativeImage seems to only take pngs (make sure to include following space)
-        // order:random type:png
-        String defaultTags = "order%3Arandom%20type%3Apng%20";
+        // default tag to help make it work (make sure to include following space)
+        // order:random ( ~type:png ~type:jpg ~type:webp ~type:gif ) 
+        String defaultTags = "order%3Arandom%20(%20~type%3Apng%20~type%3Ajpg%20~type%3Awebp%20~type%3Agif%20)%20";
 
         JsonArray result = Http.get("https://e621.net/posts.json?limit=1&tags=" + defaultTags + filter)
                 .sendJson(JsonArray.class);
@@ -36,13 +36,13 @@ public class ESixTwoOne extends Source {
             } else if (size == Size.preview) {
                 String url = postData
                         .getAsJsonObject("preview")
-                        .get("jpg").getAsString();
+                        .get("webp").getAsString();
 
                 return url;
             } else if (size == Size.sample) {
                 String url = postData
                         .getAsJsonObject("sample")
-                        .get("jpg").getAsString();
+                        .get("webp").getAsString();
 
                 return url;
             }

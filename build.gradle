@@ -9,6 +9,7 @@ base {
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = "meteor-maven"
         url = "https://maven.meteordev.org/releases"
@@ -31,6 +32,9 @@ dependencies {
 
     // Meteor
     implementation "meteordevelopment:meteor-client:${project.meteor_version}"
+
+    // Webp-ImageIO
+    include "org.sejda.imageio:webp-imageio:0.1.6"
 }
 
 processResources {
